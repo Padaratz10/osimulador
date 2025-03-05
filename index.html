@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JuriSimulado - Gerador de Provas de Jurisprudência</title>
+    <style>
+        :root {
+            --primary-color: #5D5CDE;
+            --secondary-color: #4a49b7;
+            --text-color: #333;
+            --background-color: #ffffff;
+            --card-bg: #f5f5f5;
+            --border-color: #e0e0e0;
+            --success-color: #4CAF50;
+            --error-color: #F44336;
+            --neutral-color: #757575;
+        }
+
+        [data-theme="dark"] {
+            --text-color: #f0f0f0;
+            --background-color: #181818;
+            --card-bg: #2d2d2d;
+            --border-color: #444;
+            --neutral-color: #aaa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            padding-bottom: 50px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .config-panel {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 16px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: var(--neutral-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        #simulation-area {
+            display: none;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--neutral-color);
+        }
+
+        .question-text {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .options {
+            display: flex;
+            gap: 20px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .option input {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .correct {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .incorrect {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        .explanation {
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        #results-panel {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .score {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--border-color);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 0.5s ease;
+        }
+
+        .area-stats {
+            margin-top: 20px;
+        }
+
+        .area-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .area-bar {
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .area-progress {
+            height: 100%;
+            background-color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .options {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .highlight {
+            font-weight: bold;
+            background-color: #ffecb3;
+            color: #333;
+            padding: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="theme-toggle">🌙</button>
+    
+    <div class="container">
+        <header>
+            <h1>JuriSimulado</h1>
+            <p>Simulados com questões V/F baseadas em jurisprudência dos tribunais superiores</p>
+        </header>
+        
+        <section id="config-section" class="config-panel">
+            <h2>Configurar Simulado</h2>
+            
+            <div class="form-group">
+                <label for="question-count">Número de questões:</label>
+                <select id="question-count">
+                    <option value="10">10 questões</option>
+                    <option value="20" selected>20 questões</option>
+                    <option value="30">30 questões</option>
+                    <option value="40">40 questões</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Áreas do Direito:</label>
+                <div class="checkbox-group" id="areas-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-constitucional" value="constitucional" checked>
+                        <label for="area-constitucional">Constitucional</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-administrativo" value="administrativo" checked>
+                        <label for="area-administrativo">Administrativo</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-civil" value="civil" checked>
+                        <label for="area-civil">Civil</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-processual-civil" value="processual-civil" checked>
+                        <label for="area-processual-civil">Processual Civil</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-penal" value="penal" checked>
+                        <label for="area-penal">Penal</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-processual-penal" value="processual-penal" checked>
+                        <label for="area-processual-penal">Processual Penal</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-tributario" value="tributario" checked>
+                        <label for="area-tributario">Tributário</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-empresarial" value="empresarial" checked>
+                        <label for="area-empresarial">Empresarial</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-consumidor" value="consumidor" checked>
+                        <label for="area-consumidor">Consumidor</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="area-previdenciario" value="previdenciario" checked>
+                        <label for="area-previdenciario">Previdenciário</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="generate-btn" class="btn">Gerar Simulado</button>
+        </section>
+        
+        <section id="simulation-area">
+            <h2>Questões</h2>
+            <p id="timer">Tempo restante: <span id="time-remaining">--:--</span></p>
+            
+            <div id="questions-container">
+                <!-- Questões serão inseridas aqui via JavaScript -->
+            </div>
+            
+            <div class="action-buttons">
+                <button id="new-simulation-btn" class="btn btn-secondary">Novo Simulado</button>
+                <button id="submit-btn" class="btn">Corrigir Simulado</button>
+            </div>
+            
+            <section id="results-panel">
+                <h2>Resultados</h2>
+                <div class="score">Acertos: <span id="score-value">0</span>/<span id="total-questions">0</span></div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+                
+                <h3>Desempenho por área</h3>
+                <div id="area-stats" class="area-stats">
+                    <!-- Estatísticas por área serão inseridas aqui via JavaScript -->
+                </div>
+                
+                <button id="show-answers-btn" class="btn">Ver Gabarito Comentado</button>
+            </section>
+        </section>
+    </div>
+
+    <script>
+        // Banco de dados de questões
+        const questionDB = [
+            // Constitucional
+            {
+                id: 1,
+                area: "constitucional",
+                text: "A homologação de sentença estrangeira pelo Superior Tribunal de Justiça não é, por si só, óbice à propositura de ação de modificação de guarda em território nacional quando aqui estabelecidos os menores cujo interesse se discute em juízo.",
+                isTrue: true,
+                explanation: "INFO 805 - Processo em segredo de justiça, Rel. Ministro Raul Araújo, Quarta Turma, por unanimidade, julgado em 5/3/2024, DJe 18/3/2024"
+            },
+            {
+                id: 2,
+                area: "constitucional",
+                text: "Não é possível presumir a maternidade de mãe não biológica de criança gerada por inseminação artificial \"caseira\" no curso de união estável homoafetiva.",
+                isTrue: false,
+                explanation: "É possível presumir a maternidade de mãe não biológica de criança gerada por inseminação artificial \"caseira\" no curso de união estável homoafetiva. (INFO 830 - STJ. 3ª Turma. REsp 2.137.415/SP, Rel. Min. Nancy Andrighi, julgado em 15/10/2024)"
+            },
+            {
+                id: 3,
+                area: "constitucional",
+                text: "A inelegibilidade por parentesco (CF/1988, art. 14, § 7º) não impede que cônjuges, companheiros ou parentes em linha reta, colateral ou por afinidade, até o segundo grau, ocupem, concomitantemente e na mesma unidade da Federação, os cargos de chefe do Poder Executivo e de presidente da Casa Legislativa.",
+                isTrue: true,
+                explanation: "INFO 1140 - STF. Plenário. ADPF 1.089/DF, relatora Ministra Cármen Lúcia, julgamento finalizado em 05.06.2024"
+            },
+            {
+                id: 4,
+                area: "constitucional",
+                text: "A autonomia das universidades públicas, garantida pelo art. 207 da Constituição, não exige que o regime financeiro-orçamentário lhes assegure um espaço mínimo de autogestão.",
+                isTrue: false,
+                explanation: "O art. 207 da Constituição exige que o regime financeiro-orçamentário aplicável às universidades públicas lhes assegure um espaço mínimo de autogestão. Tal diretriz pode ser concretizada inclusive, mas não obrigatoriamente, pelo repasse orçamentário na forma de duodécimos. (INFO 1149 - STF. Plenário. ADPF 474/RJ, Rel. Min. Rosa Weber, redator do acórdão Min. Luís Roberto Barroso, julgado em 09/09/2024)"
+            },
+            {
+                id: 5,
+                area: "constitucional",
+                text: "No âmbito da tomada de contas especial, é possível a condenação administrativa de Chefes dos Poderes Executivos municipais, estaduais e distrital pelos Tribunais de Contas, quando identificada a responsabilidade pessoal em face de irregularidades no cumprimento de convênios interfederativos de repasse de verbas, sem necessidade de posterior julgamento ou aprovação do ato pelo respectivo Poder Legislativo.",
+                isTrue: true,
+                explanation: "INFO 1121 - ARE 1.436.197/RO, relator Ministro Luiz Fux, julgamento finalizado no Plenário Virtual em 18.12.2023"
+            },
+            
+            // Administrativo
+            {
+                id: 6,
+                area: "administrativo",
+                text: "A autoridade administrativa pode se utilizar de fundamentação per relationem nos processos disciplinares.",
+                isTrue: true,
+                explanation: "INFO 835 – STJ. 1ª Seção. aprovada em 13/11/2024, Súmula 674/STJ"
+            },
+            {
+                id: 7,
+                area: "administrativo",
+                text: "Na hipótese de exclusão de apenas um dos litisconsortes da lide, o juiz está obrigado a fixar, em seu benefício, honorários advocatícios sucumbenciais mínimos de 10% sobre o valor da causa.",
+                isTrue: false,
+                explanation: "Na hipótese de exclusão de apenas um dos litisconsortes da lide, o juiz não está obrigado a fixar, em seu benefício, honorários advocatícios sucumbenciais mínimos de 10% sobre o valor da causa - devendo a verba ser arbitrada de forma proporcional. (INFO 824 – STJ. 4ª Turma. REsp 2.065.876/SP, Rel. Min. Marco Buzzi, julgado em 3/9/2024)"
+            },
+            {
+                id: 8,
+                area: "administrativo",
+                text: "As concessionárias de rodovias respondem, independentemente da existência de culpa, pelos danos oriundos de acidentes causados pela presença de animais domésticos nas pistas de rolamento, aplicando-se as regras do Código de Defesa do Consumidor e da Lei das Concessões.",
+                isTrue: true,
+                explanation: "INFO 822 – STJ. Corte Especial. REsp 1.908.738/SP, Rel. Min. Ricardo Villas Boas Cueva, julgado em 21/8/2024"
+            },
+            {
+                id: 9,
+                area: "administrativo",
+                text: "A regra do art. 3º da Lei Complementar federal nº 151/2015 autoriza o uso de depósitos judiciais ou administrativos relativos a processos em que pessoas jurídicas de direito privado da Administração Pública indireta local sejam partes.",
+                isTrue: false,
+                explanation: "É inconstitucional — por exorbitar as normas gerais previstas na Lei Complementar federal nº 151/2015 (CF/1988, art. 24, §§ 1º e 2º) e ofender o direito de propriedade das pessoas jurídicas de direito privado da Administração Pública indireta local (CF/1988, arts. 5º, caput, e 170, II) — lei estadual que prevê o uso de depósitos judiciais ou administrativos relativos a processos em que essas entidades sejam partes. (INFO 1121 - ADI 5.457/AM, relator Ministro Nunes Marques, julgamento virtual finalizado em 18.12.2023)"
+            },
+            {
+                id: 10,
+                area: "administrativo",
+                text: "É cabível a penalidade de cassação de aposentadoria por falta grave praticada por membro do Ministério Público ainda em atividade, mesmo que esta somente seja constatada apenas durante a aposentadoria.",
+                isTrue: true,
+                explanation: "INFO 832 – STJ. 2ª Turma. RMS 71.079/DF, Rel. Min. Afrânio Vilela, julgado em 15/10/2024"
+            },
+            
+            // Civil
+            {
+                id: 11,
+                area: "civil",
+                text: "É possível a penhora do bem de família para assegurar o pagamento de dívida contraída para reforma deste imóvel.",
+                isTrue: true,
+                explanation: "INFO 800 - REsp 2.082.860-RS, Rel. Ministra Nancy Andrighi, Terceira Turma, por unanimidade, julgado em 6/2/2024."
+            },
+            {
+                id: 12,
+                area: "civil",
+                text: "É indevida a dedução de despesas com ágio interno da base de cálculo do IRPJ e da CSLL, mesmo nas hipóteses em que constatada a criação de pessoa jurídica com correspondência econômica.",
+                isTrue: false,
+                explanation: "Não é possível a dedução de despesas com ágio interno da base de cálculo do IRPJ e da CSLL, relacionadas a operações societárias realizadas antes do advento da Lei n. 12.973/2014, nas hipóteses em que constatada a criação de pessoa jurídica, sem correspondência econômica, para servir como transmissora de ágio meramente contábil no contexto de incorporação reversa. (INFO 833 – STJ. 2ª Turma. REsp 2.152.642/RJ, Rel. Min. Francisco Falcão, julgado em 5/11/2024)"
+            },
+            {
+                id: 13,
+                area: "civil",
+                text: "O patrimônio herdado por representação jamais integra o patrimônio do descendente pré-morto e, por isso, não pode ser alcançado para pagamento de suas dívidas.",
+                isTrue: true,
+                explanation: "INFO 836 – STJ. 4ª Turma. AREsp 2.291.621/RO, Rel. Min. João Otávio de Noronha, julgado em 4/12/2024"
+            },
+            {
+                id: 14,
+                area: "civil",
+                text: "A partilha de bens não é direito potestativo e está sujeita à prescrição ou à decadência, podendo ser requerida somente dentro do prazo legal por um dos ex-cônjuges.",
+                isTrue: false,
+                explanation: "A partilha de bens é direito potestativo que não se sujeita à prescrição ou à decadência, podendo ser requerida a qualquer tempo por um dos ex-cônjuges, sem que o outro possa se opor. (INFO 824 – STJ. 4ª Turma. REsp 1.817.812/SP, Rel. Min. Marco Buzzi, julgado em 3/9/2024)"
+            },
+            {
+                id: 15,
+                area: "civil",
+                text: "A impenhorabilidade de veículo automotor necessário ao exercício da profissão se estende, de maneira reflexa, aos direitos aquisitivos derivados de contrato de alienação fiduciária em garantia que tem por objeto o referido bem.",
+                isTrue: true,
+                explanation: "INFO 834 – STJ. 3ª Turma. REsp 2.173.633/PR, Rel. Min. Nancy Andrighi, julgado em 12/11/2024"
+            },
+            
+            // Processual Civil
+            {
+                id: 16,
+                area: "processual-civil",
+                text: "É inadmissível a interposição de recurso especial contra decisão que, embora fixe tese em incidente de resolução de demandas repetitivas (IRDR), tem origem em mandado de segurança denegado pelo Tribunal de origem.",
+                isTrue: true,
+                explanation: "INFO 832 - STJ. 1ª Seção. AgInt no REsp 2.056.198/PR, Rel. Min. Gurgel de Faria, julgado em 9/10/2024"
+            },
+            {
+                id: 17,
+                area: "processual-civil",
+                text: "Na ausência de impugnação à pretensão executória, são devidos honorários advocatícios sucumbenciais em cumprimento de sentença contra a Fazenda Pública, mesmo que o crédito esteja submetido a pagamento por meio de Requisição de Pequeno Valor - RPV.",
+                isTrue: false,
+                explanation: "Na ausência de impugnação à pretensão executória, não são devidos honorários advocatícios sucumbenciais em cumprimento de sentença contra a Fazenda Pública, ainda que o crédito esteja submetido a pagamento por meio de Requisição de Pequeno Valor - RPV. (INFO 818 - STJ. 1ª Seção. REsp 2.029.636-SP, Rel. Ministro Herman Benjamin, Primeira Seção, por unanimidade, julgado em 20/6/2024. (Tema 1190))"
+            },
+            {
+                id: 18,
+                area: "processual-civil",
+                text: "Incerto o endereço do réu no país estrangeiro, admite-se a citação por edital, dispensada a carta rogatória.",
+                isTrue: true,
+                explanation: "INFO 818 - STJ. 3ª Turma. REsp 2.145.294-SC, Rel. Ministra Nancy Andrighi, Terceira Turma, por unanimidade, julgado em 18/6/2024, DJe 21/6/2024"
+            },
+            {
+                id: 19,
+                area: "processual-civil",
+                text: "O juízo de primeiro grau tem competência para determinar a transferência da penhora existente em uma execução fiscal para outro processo executivo envolvendo as mesmas partes, após a extinção da primeira pelo pagamento.",
+                isTrue: false,
+                explanation: "Não há no Código de Processo Civil, nem na Lei n. 6.830/1980, regra que autorize o magistrado que extingue a execução fiscal em face do pagamento a proceder com a transferência da penhora existente para outro processo executivo envolvendo as mesmas partes. (INFO 815 - STJ. 1ª Turma. REsp 2.128.507-TO, Rel. Ministro Gurgel de Faria, Primeira Turma, por unanimidade, julgado em 23/5/2024)"
+            },
+            {
+                id: 20,
+                area: "processual-civil",
+                text: "A impenhorabilidade de quantia inferior a 40 salários-mínimos (art. 833, X, do CPC) não é matéria de ordem pública e não pode ser reconhecida de ofício pelo juiz, devendo ser arguida pelo executado no primeiro momento em que lhe couber falar nos autos ou em sede de embargos à execução ou impugnação ao cumprimento de sentença, sob pena de preclusão.",
+                isTrue: true,
+                explanation: "INFO 828 - STJ. Corte Especial. REsps 2.061.973/PR e 2.066.882/RS, Rel. Min. Nancy Andrighi, julgado em 2/10/2024 – Recurso Repetitivo – tema 1235"
+            },
+            
+            // Penal
+            {
+                id: 21,
+                area: "penal",
+                text: "A ausência de formulação de quesito obrigatório no Tribunal do Júri acarreta nulidade absoluta do julgamento, a qual não se submete aos efeitos da preclusão, mesmo que não tenha sido suscitada na ata de julgamento.",
+                isTrue: true,
+                explanation: "INFO 834 - STJ. 5ª Turma. AgRg no AREsp 1.668.151/PR, Rel. Min. Messod Azulay Neto, julgado em 12/11/2024"
+            },
+            {
+                id: 22,
+                area: "penal",
+                text: "A colaboração premiada pode ser utilizada como único elemento para embasar o início de uma investigação criminal.",
+                isTrue: false,
+                explanation: "Ainda que ocorram diligências policiais em comum, tratando-se de fatos distintos veiculados em ações penais diversas, não há se falar em litispendência. (INFO 831 - STJ. 6ª Turma. AgRg no HC 424.784/SP, Rel. Min. Antonio Saldanha Palheiro, julgado em 23/9/2024)"
+            },
+            {
+                id: 23,
+                area: "penal",
+                text: "A continuidade delitiva não impede a celebração de acordo de não persecução penal.",
+                isTrue: true,
+                explanation: "INFO 829 – STJ. 5ª Turma. AREsp 2.406.856/SP, Rel. Min. Ribeiro Dantas, julgado em 8/10/2024"
+            },
+            {
+                id: 24,
+                area: "penal",
+                text: "É possível o reconhecimento da modalidade tentada para o crime de estupro de vulnerável, quando a conduta é interrompida antes da consumação.",
+                isTrue: false,
+                explanation: "Não é cabível a modalidade tentada para o crime de estupro de vulnerável, uma vez que qualquer contato libidinoso com menor de 14 anos já consuma o delito, sendo irrelevante se a conduta foi interrompida ou superficial, pois o bem jurídico da dignidade e liberdade sexual da vítima já se encontra violado. (INFO 837 - STJ. 5ª Turma. Processo em segredo de justiça, Rel. Min. Daniela Teixeira, julgado em 10/12/2024)"
+            },
+            {
+                id: 25,
+                area: "penal",
+                text: "O art. 19 da Lei de Contravenções penais permanece válido e é aplicável ao porte de arma branca, cuja potencialidade lesiva deve ser aferida com base nas circunstâncias do caso concreto, tendo em conta, inclusive, o elemento subjetivo do agente.",
+                isTrue: true,
+                explanation: "INFO 1153 - STF. Plenário. ARE 901.623/SP, Rel. Min. Edson Fachin, redator para o acórdão Min. Alexandre de Moraes, julgado em 07/10/2024 – Repercussão Geral – tema 857"
+            },
+            
+            // Processual Penal
+            {
+                id: 26,
+                area: "processual-penal",
+                text: "Em razão da Lei n. 13.964/2019, não é mais possível ao juiz, de ofício, decretar ou converter prisão em flagrante em prisão preventiva.",
+                isTrue: true,
+                explanation: "INFO 837 – STJ. 3ª Seção. Aprovada em 11/12/2024, Súmula 676/STJ"
+            },
+            {
+                id: 27,
+                area: "processual-penal",
+                text: "A mera alegação de que o aparelho celular já havia sido objeto de busca e apreensão declarada nula, em outra investigação policial, é suficiente para contaminar de nulidade outras decisões judiciais que determinem a busca e apreensão do mesmo telefone.",
+                isTrue: false,
+                explanation: "O mero fato de a autoridade policial ter obtido informação de que o aparelho celular já havia sido objeto de busca e apreensão declarada nula, em outra investigação policial, não tem o condão de contaminar de nulidade outras decisões judiciais supervenientes que determinem a busca e apreensão do mesmo telefone. (INFO 832 - STJ. 3ª Seção. AgRg na Rcl 47.883/RJ, Rel. Min. Reynaldo Soares da Fonseca, julgado em 9/10/2024)"
+            },
+            {
+                id: 28,
+                area: "processual-penal",
+                text: "É cabível recurso de apelação com base no artigo 593, III, 'd', do Código de Processo Penal, nas hipóteses em que a decisão do Tribunal do Júri, amparada em quesito genérico, for considerada pela acusação como manifestamente contrária à prova dos autos.",
+                isTrue: true,
+                explanation: "INFO 1153 - STF. Plenário. ARE 1.225.185/MG, Rel. Min. Gilmar Mendes, redator do acórdão Min. Edson Fachin, julgado em 04/10/2024 – Repercussão Geral – tema 1087"
+            },
+            {
+                id: 29,
+                area: "processual-penal",
+                text: "O § 2º do art. 122 da Lei de Execução Penal, com a redação da Lei n. 14.843/2024, que restringe o gozo das saídas temporárias aos condenados por crimes hediondos ou cometido com violência ou grave ameaça à pessoa, pode ser aplicado retroativamente a fatos ocorridos antes de sua vigência.",
+                isTrue: false,
+                explanation: "O § 2º do art. 122 da Lei de Execução Penal, com a redação da Lei n. 14.843/2024, torna mais restritiva a execução da pena, restringindo o gozo das saídas temporárias aos condenados por crimes hediondos ou cometido com violência ou grave ameaça à pessoa, não pode ser aplicado retroativamente a fatos ocorridos antes de sua vigência, em respeito ao princípio da irretroatividade da lei penal mais gravosa. (INFO 827 - STJ. 6ª Turma. HC 932.864/SC, Rel. Min. Sebastião Reis Júnior, julgado em 10/9/2024)"
+            },
+            {
+                id: 30,
+                area: "processual-penal",
+                text: "Embora as regras específicas dos artigos 158-A a 158-F do Código de Processo Penal não retroajam, a cadeia de custódia deve ser preservada, mesmo para fatos anteriores à Lei n. 13.964/2019.",
+                isTrue: true,
+                explanation: "INFO 837 – STJ. 5ª Turma. AgRg no HC 902.195/RS, Rel. Min. Joel Ilan Paciornik, julgado em 3/12/2024"
+            },
+            
+            // Tributário
+            {
+                id: 31,
+                area: "tributario",
+                text: "A inclusão do PIS e da COFINS na base de cálculo do ICMS atende à legalidade nas hipóteses em que a base de cálculo é o valor da operação, por configurar repasse econômico.",
+                isTrue: true,
+                explanation: "INFO 837 – STJ. 1ª Seção. REsp 2.091.202/SP, REsp 2.091.203/SP, REsp 2.091.204/SP, REsp 2.091.205/SP, Rel. Min. Paulo Sérgio Domingues, julgados em 11/12/2024 – Recurso Repetitivo – tema 1223"
+            },
+            {
+                id: 32,
+                area: "tributario",
+                text: "No regime do Stock Option Plan (art. 168, § 3º, da Lei n. 6.404/1976), incide o imposto de renda pessoa física/IRPF quando da efetiva aquisição de ações, junto à companhia outorgante da opção de compra, dada a existência de acréscimo patrimonial em prol do optante adquirente.",
+                isTrue: false,
+                explanation: "No regime do Stock Option Plan (art. 168, § 3º, da Lei n. 6.404/1976), porque revestido de natureza mercantil, não incide o imposto de renda pessoa física/IRPF quando da efetiva aquisição de ações, junto à companhia outorgante da opção de compra, dada a inexistência de acréscimo patrimonial em prol do optante adquirente. (INFO 825 – STJ. 1ª Seção. REsps 2.069.644/SP e 2.074.564/SP, Rel. Min. Sérgio Kukina, julgado em 11/9/2024 – Recurso Repetitivo – tema 1226)"
+            },
+            {
+                id: 33,
+                area: "tributario",
+                text: "O diferencial de alíquotas do ICMS (DIFAL) não integra as bases de cálculo da contribuição para o PIS e da COFINS.",
+                isTrue: true,
+                explanation: "INFO 834 – STJ. 1ª Turma. REsp 2.178.785/RS, Rel. Min. Regina Helena Costa, julgado em 12/11/2024"
+            },
+            {
+                id: 34,
+                area: "tributario",
+                text: "Na sistemática da substituição tributária para frente, em que o contribuinte substituído revende a mercadoria por preço menor do que a base de cálculo presumida para o recolhimento do tributo, é aplicável a condição prevista no art. 166 do CTN.",
+                isTrue: false,
+                explanation: "Na sistemática da substituição tributária para frente, em que o contribuinte substituído revende a mercadoria por preço menor do que a base de cálculo presumida para o recolhimento do tributo, é inaplicável a condição prevista no art. 166 do CTN. (INFO 821 – STJ. 1ª Seção. REsp 2.034.975/MG, REsp 2.034.977/MG e REsp 2.035.550/MG, Rel. Min. Herman Benjamin, julgado em 14/8/2024 – Recurso Repetitivo – tema 1191)"
+            },
+            {
+                id: 35,
+                area: "tributario",
+                text: "É legal o aproveitamento dos créditos de ICMS na compra de produtos químicos para a fabricação de fluido de perfuração, utilizados nas atividades fins da sociedade empresária, ainda que consumidos ou desgastados gradativamente, desde que necessária sua utilização para a realização do objeto social da empresa.",
+                isTrue: true,
+                explanation: "INFO 836 – STJ. 2ª Turma. REsp 2.621.584/RJ, Rel. Min. Francisco Falcão, julgado em 3/12/2024"
+            },
+            
+            // Empresarial
+            {
+                id: 36,
+                area: "empresarial",
+                text: "Não é permitido o bloqueio do saldo do Fundo de Garantia por Tempo de Serviço (FGTS) para o pagamento de créditos relacionados a honorários, sejam contratuais ou sucumbenciais.",
+                isTrue: true,
+                explanation: "INFO 825 – STJ. 4ª Turma. REsp 1.913.811/SP, Rel. Min. Antonio Carlos Ferreira, julgado em 10/9/2024"
+            },
+            {
+                id: 37,
+                area: "empresarial",
+                text: "Os encargos condominiais, anteriores à recuperação judicial, são créditos concursais que se sujeitam à habilitação e à suspensão determinada pela Lei de Falências, competindo ao juízo da recuperação a competência para processar os atos de alienação de bem imóvel para satisfazer dívida condominial.",
+                isTrue: false,
+                explanation: "Os encargos condominiais, mesmo que anteriores à recuperação, são créditos extraconcursais que não se sujeitam à habilitação, nem à suspensão determinada pela Lei de Falências, competindo ao juízo da ação de cobrança a competência para processar os atos de alienação de bem imóvel para satisfazer dívida condominial. (INFO 826 – STJ. 4ª Turma. AgInt no AREsp 1.897.164/RJ, Rel. Min. João Otávio de Noronha, julgado em 26/8/2024)"
+            },
+            {
+                id: 38,
+                area: "empresarial",
+                text: "A mera circunstância de um signo ser constituído, dentre outros elementos, por expressão de propaganda, é insuficiente para conduzir, automaticamente, à conclusão de que o sinal não preencha os pressupostos necessários para exercer a função de marca.",
+                isTrue: true,
+                explanation: "INFO 827 – STJ. 3ª Turma. REsp 2.105.557/RJ, Rel. Min. Nancy Andrighi, julgado em 13/8/2024"
+            },
+            {
+                id: 39,
+                area: "empresarial",
+                text: "Após a entrada em vigor da Lei nº 14.112/2020, deixou de ser exigível a apresentação das certidões de regularidade fiscal como condição para a homologação do plano de recuperação judicial.",
+                isTrue: false,
+                explanation: "A partir da entrada em vigor da Lei nº 14.112/2020 torna-se exigível a apresentação das certidões de regularidade fiscal como condição para a homologação do plano de recuperação judicial, nos termos dos arts. 57 da Lei nº 11.101/2005 e 191-A do Código Tributário Nacional. (INFO 828 – STJ. 4ª Turma. AgInt no AgInt no REsp 2.110.542/SP, Rel. Min. Marco Buzzi, julgado em 26/8/2024)"
+            },
+            {
+                id: 40,
+                area: "empresarial",
+                text: "É constitucional norma que dispensa a publicação dos atos societários das sociedades anônimas no Diário Oficial, mas mantém a obrigatoriedade de divulgação em jornais de ampla circulação, tanto no formato físico, de forma resumida, quanto no formato eletrônico, na íntegra.",
+                isTrue: true,
+                explanation: "INFO 1143 - STF. Plenário. ADI 7.194/DF, Rel. Min. Dias Toffoli, julgado em 01/07/2024"
+            },
+            
+            // Consumidor
+            {
+                id: 41,
+                area: "consumidor",
+                text: "As sanções pelo não comparecimento injustificado do credor à audiência de conciliação no processo de tratamento do superendividamento, previstas no art. 104-A, § 2°, do CDC, podem ser aplicadas na fase consensual (pré-processual).",
+                isTrue: true,
+                explanation: "INFO 836 – STJ. 3ª Turma. REsp 2.168.199/RS, Rel. Min. Ricardo Vilas Boas Cueva, julgado em 3/12/2024"
+            },
+            {
+                id: 42,
+                area: "consumidor",
+                text: "Ao ex-empregado aposentado deve ser garantido o mesmo modelo de custeio e valor de contribuição aplicados aos beneficiários ativos de plano de saúde coletivo, devendo a empresa empregadora arcar com parte dos custos.",
+                isTrue: false,
+                explanation: "Ao ex-empregado aposentado deve ser garantido o mesmo modelo de custeio e valor de contribuição aplicados aos beneficiários ativos de plano de saúde coletivo, devendo os inativos pagarem integralmente as contribuições. (INFO 829 – STJ. 4ª Turma. AgInt no AREsp 1.269.142/SP, Rel. Min. Marco Buzzi, julgado em 2/9/2024)"
+            },
+            {
+                id: 43,
+                area: "consumidor",
+                text: "É válida a comunicação escrita, conforme prevê o art. 43, § 2º, do CDC, enviada por carta ou e-mail, para fins de notificação do consumidor acerca da inscrição de seu nome em cadastro de inadimplentes, desde que os dados do consumidor sejam fornecidos pelo credor ao órgão mantenedor do cadastro de inadimplentes.",
+                isTrue: true,
+                explanation: "INFO 837 – STJ. 4ª Turma. REsp 2.158.450/RS, Rel. Min. João Otávio de Noronha, julgado em 10/12/2024"
+            },
+            {
+                id: 44,
+                area: "consumidor",
+                text: "É inválida a prática de intermediação da venda de ingressos pela internet mediante a cobrança de uma \"taxa de conveniência\".",
+                isTrue: false,
+                explanation: "É válida a prática de intermediação da venda de ingressos pela internet mediante a cobrança de uma \"taxa de conveniência\". (INFO 828 – STJ. 2ª Turma. REsp 1.984.261/SP, Rel. Min. Mauro Campbell Marques, julgado em 27/8/2024)"
+            },
+            {
+                id: 45,
+                area: "consumidor",
+                text: "É legítima a atuação dos órgãos de defesa do consumidor na aplicação de sanções administrativas previstas no CDC quando a conduta praticada ofender direito consumerista, o que não exclui nem inviabiliza a atuação do órgão ou entidade de controle quando a atividade é regulada.",
+                isTrue: true,
+                explanation: "INFO 835 – STJ. 1ª Seção. aprovada em 13/11/2024, Súmula 675/STJ"
+            },
+            
+            // Previdenciário
+            {
+                id: 46,
+                area: "previdenciario",
+                text: "Incide a contribuição previdenciária patronal sobre o adicional de insalubridade, em razão da sua natureza remuneratória.",
+                isTrue: true,
+                explanation: "INFO 818 – STJ. 1ª Seção. REsp 2.050.498/SP, REsp 2.050.837/S e REsp 2.052.982/SP, Rel. Ministro Herman Benjamin, julgado em 20/6/2024 – Recurso Repetitivo - Tema 1252"
+            },
+            {
+                id: 47,
+                area: "previdenciario",
+                text: "A Lei n. 14.151/2021 permite a compensação de valores pagos pelo empregador a título de remuneração à empregada gestante com parcelas de contribuição previdenciária e de contribuição parafiscal, como se fosse salário-maternidade.",
+                isTrue: false,
+                explanation: "A Lei n. 14.151/2021 não permite a compensação de valores pagos pelo empregador a título de remuneração à empregada com parcelas de contribuição previdenciária e de contribuição parafiscal, como se fosse salário-maternidade. (INFO 836 – STJ. 2ª Turma. AgInt no REsp 2.149.080/RS, Rel. Min. Maria Thereza de Assis Moura, julgado em 21/10/2024)"
+            },
+            {
+                id: 48,
+                area: "previdenciario",
+                text: "A sentença trabalhista homologatória de acordo, assim como a anotação na CTPS e demais documentos dela decorrentes, somente será considerada início de prova material válida, conforme o disposto no art. 55, § 3º, da Lei n. 8.213/91, quando houver nos autos elementos probatórios contemporâneos aos fatos alegados e que sejam aptos a demonstrar o tempo de serviço no período que se pretende reconhecer na ação previdenciária, exceto na hipótese de caso fortuito ou força maior.",
+                isTrue: true,
+                explanation: "INFO 825 – STJ. 1ª Seção. REsp 1.938.265/MG e REsp 2.056.866/SP, Rel. Min. Benedito Gonçalves, julgado em 11/9/2024 – Recurso Repetitivo – tema 1188"
+            },
+            {
+                id: 49,
+                area: "previdenciario",
+                text: "O termo inicial da pensão por morte decorrente de falecimento de detento no presídio deve ser estabelecido a partir do momento em que ele poderia efetivamente exercer atividade laboral.",
+                isTrue: false,
+                explanation: "É irrelevante o momento de possibilidade de exercício de atividade laboral de detento que faleceu no presídio, para fixação do termo inicial da pensão por morte em favor de seu dependente, marco que é traçado pela data do evento danoso (óbito). (INFO 836 – STJ. 2ª Turma. Processo em segredo de justiça, Rel. Min. Afrânio Vilela, julgado em 21/10/2024)"
+            },
+            {
+                id: 50,
+                area: "previdenciario",
+                text: "São constitucionais os arts. 1º e 3º da Lei nº 13.135/2015 no que modificaram a redação de dispositivos das Leis nº 8.213/1991 e nº 8.112/1990 relativos ao prazo de carência, à exigência de tempo mínimo de casamento ou de união estável e ao escalonamento do tempo de pagamento da pensão por morte no âmbito do Regime Geral de Previdência Social (RGPS) e do Regime Próprio de Previdência Social (RPPS) dos servidores públicos federais.",
+                isTrue: true,
+                explanation: "INFO 1155 - STF. Plenário. ADI 5.389/DF, Rel. Min. Dias Toffoli, julgado em 21/10/2024"
+            }
+        ];
+
+        // Variáveis globais
+        let selectedQuestions = [];
+        let userAnswers = [];
+        let timerInterval;
+        let timeRemaining = 0;
+        const TIMER_DURATION = 60 * 60; // 60 minutos em segundos
+
+        // Funções
+        function toggleTheme() {
+            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('theme-toggle').innerText = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function getSelectedAreas() {
+            const checkboxes = document.querySelectorAll('#areas-group input[type="checkbox"]:checked');
+            return Array.from(checkboxes).map(checkbox => checkbox.value);
+        }
+
+        function generateSimulation() {
+            const questionCount = parseInt(document.getElementById('question-count').value);
+            const selectedAreas = getSelectedAreas();
+            
+            if (selectedAreas.length === 0) {
+                alert('Selecione pelo menos uma área do Direito');
+                return;
+            }
+            
+            // Filtrar questões das áreas selecionadas
+            const filteredQuestions = questionDB.filter(q => selectedAreas.includes(q.area));
+            
+            if (filteredQuestions.length < questionCount) {
+                alert(`Não há questões suficientes para gerar o simulado. Disponíveis: ${filteredQuestions.length}`);
+                return;
+            }
+            
+            // Selecionar questões aleatoriamente
+            selectedQuestions = [];
+            const tempQuestions = [...filteredQuestions];
+            for (let i = 0; i < questionCount; i++) {
+                const randomIndex = Math.floor(Math.random() * tempQuestions.length);
+                selectedQuestions.push(tempQuestions[randomIndex]);
+                tempQuestions.splice(randomIndex, 1);
+            }
+            
+            // Inicializar array de respostas
+            userAnswers = new Array(selectedQuestions.length).fill(null);
+            
+            // Exibir simulado
+            displayQuestions();
+            
+            // Configurar timer
+            startTimer();
+            
+            // Mostrar seção de simulado
+            document.getElementById('config-section').style.display = 'none';
+            document.getElementById('simulation-area').style.display = 'block';
+            document.getElementById('results-panel').style.display = 'none';
+        }
+
+        function displayQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            selectedQuestions.forEach((question, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <div class="question-header">
+                        <span>Questão ${index + 1}</span>
+                        <span>${capitalizeFirstLetter(question.area)}</span>
+                    </div>
+                    <div class="question-text">${question.text}</div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="question-${index}" value="true" ${userAnswers[index] === true ? 'checked' : ''}>
+                            Verdadeiro (V)
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="question-${index}" value="false" ${userAnswers[index] === false ? 'checked' : ''}>
+                            Falso (F)
+                        </label>
+                    </div>
+                    <div class="feedback" id="feedback-${index}"></div>
+                `;
+                container.appendChild(card);
+                
+                // Adicionar event listeners para os radiobuttons
+                const radioButtons = card.querySelectorAll('input[type="radio"]');
+                radioButtons.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        userAnswers[index] = e.target.value === 'true';
+                    });
+                });
+            });
+        }
+
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeRemaining = TIMER_DURATION;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitSimulation();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('time-remaining').innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function submitSimulation() {
+            clearInterval(timerInterval);
+            
+            // Verificar respostas
+            let score = 0;
+            const areaStats = {};
+            
+            selectedQuestions.forEach((question, index) => {
+                const feedbackElement = document.getElementById(`feedback-${index}`);
+                const correctAnswer = question.isTrue;
+                const userAnswer = userAnswers[index];
+                
+                // Inicializar estatísticas por área
+                if (!areaStats[question.area]) {
+                    areaStats[question.area] = {
+                        total: 0,
+                        correct: 0
+                    };
+                }
+                areaStats[question.area].total++;
+                
+                // Verificar resposta
+                if (userAnswer === correctAnswer) {
+                    score++;
+                    feedbackElement.className = 'feedback correct';
+                    feedbackElement.innerHTML = '<strong>CORRETO!</strong>';
+                    areaStats[question.area].correct++;
+                } else {
+                    feedbackElement.className = 'feedback incorrect';
+                    feedbackElement.innerHTML = '<strong>INCORRETO!</strong>';
+                }
+                
+                // Adicionar explicação
+                const explanation = document.createElement('div');
+                explanation.className = 'explanation';
+                
+                // Se a resposta correta for verdadeira
+                if (correctAnswer) {
+                    explanation.innerHTML = `<p>A assertiva está correta. ${question.explanation}</p>`;
+                } else {
+                    // Se a resposta correta for falsa, encontrar as diferenças
+                    const originalText = questionDB.find(q => q.id === question.id).text;
+                    const modifiedText = question.text;
+                    
+                    let explainText = `<p>A assertiva está incorreta. ${question.explanation}</p>`;
+                    explanation.innerHTML = explainText;
+                }
+                
+                feedbackElement.appendChild(explanation);
+                feedbackElement.style.display = 'block';
+            });
+            
+            // Atualizar resultados
+            document.getElementById('score-value').innerText = score;
+            document.getElementById('total-questions').innerText = selectedQuestions.length;
+            document.getElementById('progress-bar').style.width = `${(score / selectedQuestions.length) * 100}%`;
+            
+            // Exibir estatísticas por área
+            const areaStatsContainer = document.getElementById('area-stats');
+            areaStatsContainer.innerHTML = '';
+            
+            Object.keys(areaStats).forEach(area => {
+                const stat = areaStats[area];
+                const percentage = Math.round((stat.correct / stat.total) * 100);
+                
+                const statElement = document.createElement('div');
+                statElement.className = 'area-stat';
+                statElement.innerHTML = `
+                    <div>
+                        <div><strong>${capitalizeFirstLetter(area)}</strong></div>
+                        <div class="area-bar">
+                            <div class="area-progress" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                    <div>${stat.correct}/${stat.total} (${percentage}%)</div>
+                `;
+                
+                areaStatsContainer.appendChild(statElement);
+            });
+            
+            // Exibir painel de resultados
+            document.getElementById('results-panel').style.display = 'block';
+            document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetSimulation() {
+            clearInterval(timerInterval);
+            document.getElementById('config-section').style.display = 'block';
+            document.getElementById('simulation-area').style.display = 'none';
+            document.getElementById('results-panel').style.display = 'none';
+        }
+
+        function showAnswers() {
+            // Ir até o topo das questões
+            document.getElementById('questions-container').scrollIntoView({ behavior: 'smooth' });
+            
+            // Exibir feedback para todas as questões
+            selectedQuestions.forEach((question, index) => {
+                const feedbackElement = document.getElementById(`feedback-${index}`);
+                feedbackElement.style.display = 'block';
+            });
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('generate-btn').addEventListener('click', generateSimulation);
+            document.getElementById('submit-btn').addEventListener('click', submitSimulation);
+            document.getElementById('new-simulation-btn').addEventListener('click', resetSimulation);
+            document.getElementById('show-answers-btn').addEventListener('click', showAnswers);
+        });
+    </script>
+</body>
+</html>
