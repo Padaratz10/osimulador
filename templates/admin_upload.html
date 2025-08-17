@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Importar questões - Juris Quest{% endblock %}
+{% block content %}
+	<div class="card">
+		<h2>Importar questões (JSON)</h2>
+		<form method="post">
+			<textarea class="input" name="payload" rows="16" placeholder="Cole aqui o JSON padronizado"></textarea>
+			<div class="form-actions">
+				<button class="btn" type="submit">Importar</button>
+			</div>
+		</form>
+	</div>
+	<div class="card">
+		<h3>Exemplo de formato</h3>
+		<pre><code>{{ sample }}</code></pre>
+	</div>
+{% endblock %}

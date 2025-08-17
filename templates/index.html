@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Início - Juris Quest{% endblock %}
+{% block content %}
+	<div class="card">
+		<h2>Bem-vindo ao Juris Quest</h2>
+		<p>Pratique questões inéditas de jurisprudência (STF/STJ), com filtros inteligentes e comentários oficiais do gestor.</p>
+		<div class="form-actions">
+			<a class="btn" href="{{ url_for('register') }}">Começar agora</a>
+			<a class="btn secondary" href="{{ url_for('login') }}">Já tenho conta</a>
+		</div>
+	</div>
+{% endblock %}

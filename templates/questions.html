@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Questões - Juris Quest{% endblock %}
+{% block content %}
+	<div class="card">
+		<h2>Questões</h2>
+		<form method="get" class="row" style="align-items:flex-end">
+			<div class="col">
+				<label>Tribunal</label>
+				<select name="court" class="input">
+					<option value="">Todos</option>
+					<option value="STF" {% if filters.court=='STF' %}selected{% endif %}>STF</option>
+					<option value="STJ" {% if filters.court=='STJ' %}selected{% endif %}>STJ</option>
+				</select>
+			</div>
+			<div class="col">
+				<label>Ano</label>
+				<input class="input" type="number" name="year" value="{{ filters.year }}" placeholder="ex: 2024">
+			</div>
+			<div class="col">
+				<label>Disciplina</label>
+				<select name="discipline_id" class="input">
+					<option value="">Todas</option>
+					{% for d in disciplines %}
+						<option value="{{ d.id }}" {% if filters.discipline_id==d.id|string %}selected{% endif %}>{{ d.name }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div class="col">
+				<label>&nbsp;</label>
+				<div>
+					<label class="radio"><input type="checkbox" name="rep_geral" value="1" {% if filters.rep_geral=='1' %}checked{% endif %}> Repercussão geral</label>
+					<label class="radio"><input type="checkbox" name="rec_repet" value="1" {% if filters.rec_repet=='1' %}checked{% endif %}> Recurso repetitivo</label>
+				</div>
+			</div>
+			<div class="col">
+				<label>&nbsp;</label>
+				<div>
+					<label class="radio"><input type="checkbox" name="only_unanswered" value="1" {% if filters.only_unanswered=='1' %}checked{% endif %}> Apenas não respondidas</label>
+					<label class="radio"><input type="checkbox" name="only_wrong" value="1" {% if filters.only_wrong=='1' %}checked{% endif %}> Apenas erradas</label>
+				</div>
+			</div>
+			<div class="col">
+				<button class="btn" type="submit">Filtrar</button>
+				<a class="btn secondary" href="{{ url_for('questions_list') }}">Limpar</a>
+			</div>
+		</form>
+	</div>
+
+	{% for q in questions %}
+		<div class="card">
+			<div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+				<div>
+					<div class="badge">{{ q.court }} • {{ q.year }} • {{ q.discipline_name }}</div>
+					{% if q.repercussao_geral %}<span class="badge">Rep. geral</span>{% endif %}
+					{% if q.recurso_repetitivo %}<span class="badge">Rec. repetitivo</span>{% endif %}
+				</div>
+				<div>
+					{% if q.user_is_correct is none %}
+						<small class="muted">Não respondida</small>
+					{% elif q.user_is_correct == 1 %}
+						<span class="badge">Acertou</span>
+					{% else %}
+						<span class="badge" style="background:#fef2f2;color:#991b1b;border-color:#fecaca;">Errou</span>
+					{% endif %}
+				</div>
+			</div>
+			<p>{{ q.statement }}</p>
+			<div class="form-actions">
+				<a class="btn" href="{{ url_for('question_detail', question_id=q.id) }}">Responder</a>
+			</div>
+		</div>
+	{% else %}
+		<div class="card"><em>Nenhuma questão encontrada.</em></div>
+	{% endfor %}
+{% endblock %}

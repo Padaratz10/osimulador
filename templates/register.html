@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Cadastrar - Juris Quest{% endblock %}
+{% block content %}
+	<div class="card">
+		<h2>Criar conta</h2>
+		<form method="post">
+			<div class="row">
+				<div class="col">
+					<label>Usuário</label>
+					<input class="input" type="text" name="username" required>
+				</div>
+				<div class="col">
+					<label>Senha</label>
+					<input class="input" type="password" name="password" required>
+				</div>
+			</div>
+			<div class="form-actions">
+				<button class="btn" type="submit">Cadastrar</button>
+				<a class="link" href="{{ url_for('login') }}">Já tenho conta</a>
+			</div>
+		</form>
+	</div>
+{% endblock %}

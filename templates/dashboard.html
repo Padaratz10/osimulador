@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Juris Quest{% endblock %}
+{% block content %}
+	<div class="card">
+		<h2>Resumo do desempenho</h2>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Disciplina</th>
+					<th>Acertos</th>
+					<th>Total</th>
+					<th>%</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for row in accuracy %}
+				<tr>
+					<td>{{ row.discipline_name }}</td>
+					<td>{{ row.correct_count }}</td>
+					<td>{{ row.total_count }}</td>
+					<td>{{ '%.2f'|format(row.accuracy_percent) }}%</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		<div class="form-actions">
+			<a class="btn" href="{{ url_for('questions_list') }}">Resolver questões</a>
+			{% if session.get('is_admin') %}
+				<a class="btn secondary" href="{{ url_for('admin_upload') }}">Importar questões</a>
+			{% endif %}
+		</div>
+	</div>
+{% endblock %}
