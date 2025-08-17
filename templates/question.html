@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Responder questão - Juris Quest{% endblock %}
+{% block content %}
+	<div class="card">
+		<div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+			<div>
+				<div class="badge">{{ question.court }} • {{ question.year }} • {{ question.discipline_name }}</div>
+				{% if question.repercussao_geral %}<span class="badge">Rep. geral</span>{% endif %}
+				{% if question.recurso_repetitivo %}<span class="badge">Rec. repetitivo</span>{% endif %}
+			</div>
+			<div><small class="muted">Tipo: {{ 'V/F' if question.qtype=='VF' else 'Múltipla escolha' }}</small></div>
+		</div>
+		<h2>Enunciado</h2>
+		<p>{{ question.statement }}</p>
+	</div>
+
+	<div class="card">
+		<h3>Alternativas</h3>
+		<form method="post">
+			{% for opt in options %}
+				<label class="radio">
+					<input type="radio" name="option" value="{{ opt.id }}" {% if existing_answer and existing_answer.selected_option_id == opt.id %}checked{% endif %}>
+					<strong>{{ opt.label|upper }})</strong> {{ opt.text }}
+				</label>
+			{% endfor %}
+			<div class="form-actions">
+				<button class="btn" type="submit">Responder</button>
+			</div>
+		</form>
+	</div>
+
+	{% if result %}
+		<div class="card">
+			<h3>Resultado</h3>
+			<p>{% if result.is_correct %}✅ Correta!{% else %}❌ Errada.{% endif %}</p>
+			<h4>Comentário</h4>
+			<p>{{ question.explanation }}</p>
+		</div>
+	{% elif existing_answer %}
+		<div class="card">
+			<h3>Última resposta</h3>
+			<p>Você marcou: <strong>{{ existing_answer.selected_label|upper }})</strong> — {% if existing_answer.is_correct %}Correta{% else %}Errada{% endif %}</p>
+			<h4>Comentário</h4>
+			<p>{{ question.explanation }}</p>
+		</div>
+	{% endif %}
+{% endblock %}
